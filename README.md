@@ -66,6 +66,20 @@ podtržítka a emoji.
   přijde: díky sekání po větách je to v nejhorším případě jedna věta, ne celý
   článek.
 
+## Nové v této verzi (2.69)
+
+- **Oprava**: věta zakončená výpustkou, za kterou následoval odstavec zase
+  začínající výpustkou ("…uzavřít…" / nový odstavec "…pak už nejde…"),
+  skončila přečtením slova "tečka". Pravidlo pro slučování opakované
+  interpunkce totiž mezi znaky povolovalo i konce řádků, takže spolklo celý
+  odstavcový zlom a obě věty slepilo na "uzavřít.pak" - tečku mezi dvěma
+  písmeny bez mezery engine přečte doslova. Teď se slučuje jen v rámci
+  jednoho řádku, odstavcový zlom zůstává.
+- Pokud byly opakované znaky oddělené mezerou (". ."), zůstane po sloučení
+  mezera, takže se tečka nepřilepí k dalšímu slovu.
+- Interpunkce, která zůstane viset na začátku řádku a nemá k čemu patřit, se
+  odstraní - na začátku řádku nic smysluplného tečkou ani čárkou nezačíná.
+
 ## Nové v této verzi (2.68)
 
 - **Obrázek v hlavičce menu**: otevřená kniha, ze které jdou zvukové vlny -

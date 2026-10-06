@@ -105,7 +105,20 @@ object TextPreprocessor {
     // enginy je čtou doslova jako "tečka tečka tečka" místo přirozené pauzy.
     // Zachytí i variantu oddělenou mezerami (". . . . ."), což je časté např.
     // u textů z OCR nebo naskenovaných dokumentů (tečkované "vodicí čáry").
-    private val REPEATED_PUNCTUATION_PATTERN: Pattern = Pattern.compile("([.!?])(?:\\s*\\1){1,}")
+    //
+    // Mezi znaky smí být jen mezery a tabulátory, NE konce řádků. Dřív tu bylo
+    // "\\s*", které zahrnuje i "\n" - věta končící výpustkou a další odstavec
+    // začínající výpustkou ("...uzavřít…\n\n…pak už nejde") se tím slily do
+    // "uzavřít.pak". Tečku přilepenou mezi dvě písmena bez mezery přečte engine
+    // doslova jako slovo "tečka" a odstavcový zlom se navíc ztratil úplně.
+    private val REPEATED_PUNCTUATION_PATTERN: Pattern = Pattern.compile("([.!?])(?:[ \\t]*\\1){1,}")
+
+    // Interpunkce na začátku řádku, která nemá k čemu patřit - typicky zbytek
+    // po výpustce, kterou pisatel dal na začátek odstavce ("…pak už nejde").
+    // Po převodu na tečku by zůstala viset před prvním slovem a engine by ji
+    // přečetl jako slovo. Na začátku řádku nic smysluplného takhle nezačíná.
+    private val LINE_START_PUNCTUATION_PATTERN: Pattern =
+        Pattern.compile("^[ \\t]*[.!?,;:]+[ \\t]*", Pattern.MULTILINE)
 
     // "(...)" - elipsa v závorce (tři tečky NEBO unicode znak elipsy "…"), v
     // psaném textu skoro vždy editorská značka pro vynechaný text (citace,
@@ -347,7 +360,16 @@ object TextPreprocessor {
         // opakované interpunkce níž (u víc elips za sebou).
         if (options.simplifyRepeatedPunctuation) {
             apply(ELLIPSIS_CHAR_PATTERN) { "." }
-            apply(REPEATED_PUNCTUATION_PATTERN) { m -> m.group(1) }
+            apply(REPEATED_PUNCTUATION_PATTERN) { m ->
+                // Byly-li opakované znaky oddělené mezerou, jednu mezeru vrátit.
+                // Jinak by se ". ." slilo na "." přilepenou k dalšímu slovu
+                // ("Konec věty. .a pokračování" -> "věty.a") a engine by tečku
+                // přečetl jako slovo. Přebytečnou mezeru pak uklidí krok, který
+                // odstraňuje mezeru před interpunkcí.
+                val separated = m.group().any { it == ' ' || it == '\t' }
+                if (separated) m.group(1) + " " else m.group(1)
+            }
+            apply(LINE_START_PUNCTUATION_PATTERN) { "" }
         }
         if (options.stripEmoticons) apply(EMOTICON_PATTERN) { "" }
         if (options.stripBracketsAndQuotes) apply(BRACKETS_AND_QUOTES_PATTERN) { " " }
