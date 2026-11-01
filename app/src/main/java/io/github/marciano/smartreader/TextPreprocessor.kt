@@ -96,6 +96,18 @@ object TextPreprocessor {
     // nedotkne skutečného "větší než" uprostřed věty ("5 > 3").
     private val BLOCKQUOTE_MARKER_PATTERN: Pattern = Pattern.compile("^>\\s*", Pattern.MULTILINE)
 
+    // Oddělovací symboly stojící samostatně - lomítko na vlastním řádku mezi
+    // článkem a popiskem fotky, oddělovač mezi údaji v hlavičce ("Foto: Audi /
+    // zdroj"), odrážka na začátku řádku. TTS je čte doslova jako "lomítko".
+    //
+    // Maže se jen tehdy, když se symbol NEDOTÝKÁ písmene ani číslice z žádné
+    // strany. Díky tomu zůstane "130 km/h", "faktura 1/2026", "a/nebo",
+    // "s.r.o./a.s." i cesta "C:\Users\data" - tam lomítko něco znamená.
+    // Nahrazuje se mezerou, ne prázdnem, aby se nespojila sousední slova.
+    private val STANDALONE_SEPARATOR_PATTERN: Pattern = Pattern.compile(
+        "(?<![\\p{L}\\p{Nd}])[/\\\\\u2022\u00b7]+(?![\\p{L}\\p{Nd}])"
+    )
+
     // Unicode znak elipsy "…" (U+2026) - jeden znak, co vypadá jako tři tečky.
     private val ELLIPSIS_CHAR_PATTERN: Pattern = Pattern.compile("\u2026")
     // Podtržítko nahrazujeme mezerou (např. nazvy_souboru_takhle).
@@ -309,7 +321,8 @@ object TextPreprocessor {
         val stripPipeSymbol: Boolean = true,
         val stripBacktickSymbol: Boolean = true,
         val stripTildeSymbol: Boolean = true,
-        val stripBlockquoteMarker: Boolean = true
+        val stripBlockquoteMarker: Boolean = true,
+        val stripStandaloneSeparators: Boolean = true
     )
 
     fun clean(input: String, options: Options = Options()): CleanResult {
@@ -354,6 +367,7 @@ object TextPreprocessor {
         if (options.stripBacktickSymbol) apply(BACKTICK_SYMBOL) { "" }
         if (options.stripTildeSymbol) apply(TILDE_SYMBOL) { "" }
         if (options.stripBlockquoteMarker) apply(BLOCKQUOTE_MARKER_PATTERN) { "" }
+        if (options.stripStandaloneSeparators) apply(STANDALONE_SEPARATOR_PATTERN) { " " }
         if (options.stripRepeatedDashes) apply(REPEATED_DASH_PATTERN) { "" }
         if (options.normalizeDashBetweenDigits) apply(DASH_BETWEEN_DIGITS_PATTERN) { " " }
         // Unicode elipsa "…" na obyčejnou tečku, ať ji pak zachytí i sloučení

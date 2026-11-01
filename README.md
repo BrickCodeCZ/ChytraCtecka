@@ -66,6 +66,17 @@ podtržítka a emoji.
   přijde: díky sekání po větách je to v nejhorším případě jedna věta, ne celý
   článek.
 
+## Nové v této verzi (2.70)
+
+- **Oprava**: lomítko stojící samostatně - typicky na vlastním řádku mezi
+  textem článku a popiskem fotky, nebo jako oddělovač v hlavičce ("Foto:
+  Audi / zdroj") - se četlo doslova jako slovo "lomítko". Appka ho dosud
+  neřešila vůbec. Teď se takový oddělovač zahodí.
+- Maže se jen symbol, který se z žádné strany nedotýká písmene ani číslice.
+  Zůstává tak "130 km/h", "faktura 1/2026", "a/nebo", "s.r.o./a.s." i cesta
+  "C:\Users\data" - tam lomítko něco znamená. Stejně se řeší zpětné lomítko
+  a odrážky na začátku řádku.
+
 ## Nové v této verzi (2.69)
 
 - **Oprava**: věta zakončená výpustkou, za kterou následoval odstavec zase
