@@ -47,7 +47,7 @@ back
 
 # 5) obecné nastavení
 $UI tap btnMenu; sleep 1
-$UI tap "Nastavení" && shot 05-nastaveni 3
+$UI tap navSettings && shot 05-nastaveni 3
 back
 
 # 6) uložit do knihovny a ukázat knihovnu
@@ -59,23 +59,19 @@ back
 $UI tap btnLink && shot 07-odkaz-dialog 2
 back
 
-# 8) článek z odkazu (sdílení odkazu do aplikace)
-adb shell am start -W -a android.intent.action.SEND -t text/plain -n $PKG/.MainActivity --es android.intent.extra.TEXT "https://cs.wikipedia.org/wiki/Kniha"
-sleep 12
-adb shell input keyevent KEYCODE_ESCAPE
-shot 08-clanek 1
-
-# 9) historie
-$UI tap btnHistory && shot 09-historie 3
+# 8) dialog čtení z fotky
+$UI tap btnImage && shot 08-fotka-dialog 2
 back
 
-# 10) tmavý režim
+# 9) tmavý režim s ukázkovým textem při čtení
 adb shell cmd uimode night yes
-sleep 2
+sleep 3
 adb shell am force-stop $PKG
-launch
+adb shell 'am start -W -a android.intent.action.SEND -t text/plain -n '$PKG'/.MainActivity --es android.intent.extra.TEXT "$(cat /data/local/tmp/ukazka.txt)"'
+sleep 4
 adb shell input keyevent KEYCODE_ESCAPE
-shot 10-tmavy 2
+$UI tap btnPlayPause
+shot 09-tmavy-cteni 5
 adb shell cmd uimode night no
 
 ls -la shots
