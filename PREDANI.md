@@ -192,10 +192,9 @@ Další úpravy kvůli Play ve 2.71:
 - Přidán `.gitignore` (klíče, `*.p12`, `*.jks`, build složky).
 
 Stále otevřené:
-- `isMinifyEnabled` je **vypnuté** – zapnutí R8 nejde ověřit bez zařízení
-  (OCR, TTS, záloha), přínos u 5,6 MB appky je malý. Až bude možné testovat
-  na telefonu, zkusit s pravidly pro jsoup (`-dontwarn org.jspecify.**`,
-  `-keep class org.jsoup.** { *; }`) a ML Kit (má vlastní consumer rules).
+- `isMinifyEnabled` zůstává **vypnuté – rozhodnuto, nezapínat** (Marcel,
+  29. 11. 2026). Appka má ~5,6 MB, úspora by byla malá a hrozilo by rozbití
+  OCR (ML Kit) nebo stahování článků (jsoup), které nejde ověřit bez telefonu.
 - Odkazy v appce (`github.com/marceldohnalcz/...`) fungují přes přesměrování
   na `BrickCodeCZ`; při příští verzi je přepsat na novou adresu.
 - `allowBackup="true"` zůstává (data jdou do zálohy Google účtu); zmíněno v zásadách.
