@@ -1,4 +1,4 @@
-name: Build APK
+name: Build APK + AAB
 
 on:
   push:
@@ -25,13 +25,30 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.13'
 
-      - name: Build release APK
+      # Podpisový (upload) klíč se do runneru dostane jen z tajných hodnot repozitáře
+      # (Settings > Secrets and variables > Actions). V repozitáři klíč NENÍ.
+      - name: Připravit podpisový klíč
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "Chybí tajná hodnota SIGNING_KEYSTORE_BASE64 - bez ní nejde podepsat vydání." >&2
+            exit 1
+          fi
+          echo "$SIGNING_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          echo "SIGNING_KEYSTORE_PATH=$RUNNER_TEMP/upload.p12" >> "$GITHUB_ENV"
+
+      - name: Build release APK + AAB
         id: build
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           set +e
-          gradle assembleRelease --no-daemon > /tmp/gradle_output.txt 2>&1
+          gradle assembleRelease bundleRelease --no-daemon > /tmp/gradle_output.txt 2>&1
           BUILD_STATUS=$?
           set -e
           if [ $BUILD_STATUS -ne 0 ]; then
@@ -45,22 +62,40 @@ jobs:
           fi
           cat /tmp/gradle_output.txt
 
-      - name: Upload APK as artifact
+      # Pojistka: APK i AAB musí být podepsané novým upload klíčem. Kdyby
+      # podpis chyběl, build tady spadne a nic se nezveřejní.
+      - name: Ověřit podpis APK a AAB
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)apksigner
+          "$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk | tee /tmp/apk_certs.txt
+          grep -q "CN=Chytra ctecka textu" /tmp/apk_certs.txt
+          jarsigner -verify -verbose:summary -certs app/build/outputs/bundle/release/app-release.aab > /tmp/aab_verify.txt 2>&1 || true
+          tail -n 20 /tmp/aab_verify.txt
+          grep -q "jar verified" /tmp/aab_verify.txt
+          grep -q "CN=Chytra ctecka textu" /tmp/aab_verify.txt
+
+      - name: Upload APK + AAB as artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SmartReader-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          name: SmartReader-release
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
 
-      - name: Připravit APK pro Release
-        run: cp app/build/outputs/apk/release/app-release.apk ChytraCteckaTextu.apk
+      - name: Připravit APK a AAB pro Release
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk ChytraCteckaTextu.apk
+          cp app/build/outputs/bundle/release/app-release.aab ChytraCteckaTextu.aab
 
       - name: Zveřejnit jako stálý GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-build
           name: "Nejnovější sestavení"
-          body: "Automaticky sestaveno z commitu ${{ github.sha }}."
-          files: ChytraCteckaTextu.apk
+          body: "Automaticky sestaveno z commitu ${{ github.sha }}. APK k ruční instalaci, AAB pro Google Play."
+          files: |
+            ChytraCteckaTextu.apk
+            ChytraCteckaTextu.aab
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

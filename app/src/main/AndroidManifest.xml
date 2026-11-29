@@ -10,9 +10,25 @@
     <!-- Notifikace s ovládáním čtení (Android 13+) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Vyfocení dokumentu/obrázku pro rozpoznání textu (OCR) -->
-    <uses-permission android:name="android.permission.CAMERA" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!--
+        Oprávnění CAMERA appka záměrně NEMÁ. Fotka pro rozpoznání textu se pořizuje
+        přes systémovou appku Fotoaparát (ACTION_IMAGE_CAPTURE), která žádné
+        oprávnění nepotřebuje. Kdyby tu CAMERA byla, Android by naopak vyžadoval,
+        aby ji uživatel povolil, a Google Play by chtěl zdůvodnění.
+    -->
+
+    <!--
+        Od Androidu 11 appka bez téhle deklarace nevidí nainstalované TTS moduly
+        (Google, Samsung, Vocalizer...) - potřeba pro výběr hlasu.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
 
     <application
         android:name=".SmartReaderApp"

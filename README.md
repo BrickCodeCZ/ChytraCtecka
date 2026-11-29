@@ -66,6 +66,31 @@ podtržítka a emoji.
   přijde: díky sekání po větách je to v nejhorším případě jedna věta, ne celý
   článek.
 
+## Nové v této verzi (2.71)
+
+Příprava na vydání v Obchodě Google Play.
+
+- **⚠️ Nový podpisový klíč - jednou je potřeba appku přeinstalovat.** Starý
+  klíč i jeho heslo byly omylem ve veřejné historii repozitáře, takže je
+  mohl kdokoli zneužít. Appka se teď podepisuje novým klíčem, který
+  v repozitáři není. Android ale nedovolí aktualizovat appku podepsanou
+  jiným klíčem. Postup: v appce udělat **⋮ > Záloha dat > Zálohovat**,
+  starou verzi odinstalovat, nainstalovat 2.71 a zálohu obnovit.
+- **Fotoaparát už nepotřebuje oprávnění.** Fotku pro rozpoznání textu
+  pořizuje systémová appka Fotoaparát, takže appka přístup ke kameře vůbec
+  nemusí chtít. Dřív si ho zbytečně vyžadovala.
+- **Android 16:** appka cílí na nejnovější Android (vyžaduje to Google
+  Play). Obsah se nově kreslí až k okrajům obrazovky, pod stavový řádek
+  i navigační lištu. Hlavička proto sahá barvou až nahoru a ovládání se
+  samo odsadí od navigační lišty i od vysunuté klávesnice.
+- **Aktualizace a sdílení appky:** pokud je appka nainstalovaná z Obchodu
+  Play, „Zkontrolovat aktualizace“ i „Sdílet appku“ vedou do Obchodu Play.
+  U ručně nainstalovaného APK dál na GitHub.
+- Appka teď vidí všechny nainstalované hlasové moduly (Android 11+ to
+  vyžaduje výslovně deklarovat).
+- Ke každému sestavení vzniká vedle APK i balíček `.aab` pro Google Play.
+- Zásady ochrany soukromí: https://marceldohnalcz.github.io/ChytraCtecka/privacy.html
+
 ## Nové v této verzi (2.70)
 
 - **Oprava**: lomítko stojící samostatně - typicky na vlastním řádku mezi

@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -17,6 +18,7 @@ import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.media.app.NotificationCompat as MediaNotificationCompat
 
 /**
@@ -137,7 +139,7 @@ class ReadingService : Service() {
         updateMetadata(text)
         mediaSession.isActive = true
         updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
-        startForeground(NOTIFICATION_ID, buildNotification(isPlaying = true))
+        startForegroundAsMediaPlayback()
         ttsManager.speak(text, baseOffset)
         listener?.onStateChanged(true, false)
     }
@@ -185,7 +187,7 @@ class ReadingService : Service() {
         requestAudioFocus()
         ttsManager.resume()
         updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
-        startForeground(NOTIFICATION_ID, buildNotification(isPlaying = true))
+        startForegroundAsMediaPlayback()
         listener?.onStateChanged(true, false)
     }
 
@@ -368,6 +370,20 @@ class ReadingService : Service() {
     private fun updateNotification() {
         val nm = getSystemService(NotificationManager::class.java)
         nm.notify(NOTIFICATION_ID, buildNotification(isPlaying = ttsManager.isSpeaking))
+    }
+
+    /**
+     * Spuštění služby na popředí s výslovně uvedeným typem "mediaPlayback"
+     * (stejným jako v AndroidManifest). Od Androidu 14 musí typ sedět
+     * s manifestem a s oprávněním FOREGROUND_SERVICE_MEDIA_PLAYBACK.
+     */
+    private fun startForegroundAsMediaPlayback() {
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+        } else {
+            0
+        }
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(isPlaying = true), type)
     }
 
     private fun stopForegroundAndSelf() {

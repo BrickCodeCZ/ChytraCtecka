@@ -1,0 +1,22 @@
+# Podpisové klíče a hesla NIKDY do repozitáře
+*.keystore
+!debug.keystore
+*.jks
+*.p12
+*.pem
+keystore.properties
+local.properties
+
+# Build výstupy
+build/
+app/build/
+.gradle/
+.kotlin/
+captures/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.DS_Store

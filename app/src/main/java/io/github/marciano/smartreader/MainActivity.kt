@@ -3,11 +3,13 @@ package io.github.marciano.smartreader
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.graphics.Color
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -31,12 +33,16 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.GravityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -91,15 +97,6 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
             }
         }
 
-    private val cameraPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) {
-                launchCamera()
-            } else {
-                Toast.makeText(this, getString(R.string.toast_no_camera_access), Toast.LENGTH_SHORT).show()
-            }
-        }
-
     // Zálohování: systémový dialog "Uložit soubor" - uživatel si sám vybere,
     // kam zálohu uloží (do telefonu, na Disk Google apod.). Appka nepotřebuje
     // žádné oprávnění k úložišti, protože přístup dává výhradně tenhle dialog.
@@ -135,6 +132,10 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Od targetSdk 35 Android kreslí appku vždy pod stavový a navigační řádek
+        // (edge-to-edge) a od 36 to nejde vypnout. Hlavička má tmavé pozadí, proto
+        // světlé ikony ve stavovém řádku; odsazení obsahu řeší setupWindowInsets().
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -243,38 +244,54 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
      * `windowSoftInputMode="adjustResize"` v manifestu - okno se opravdu
      * zmenší, takže jde poznat rozdíl výšky viditelné oblasti.
      */
-    private fun setupKeyboardVisibilityToggle() {
-        val rootView = binding.root
-        rootView.viewTreeObserver.addOnGlobalLayoutListener {
-            // S "adjustResize" (nastaveno kvůli tomu, ať klávesnice nezakrývá
-            // ovládání) se samotný kořenový View zmenší, když klávesnice vyjede -
-            // proto se musí porovnávat s CELKOVOU výškou obrazovky, ne s
-            // getWindowVisibleDisplayFrame() (ten by se zmenšil úplně stejně,
-            // takže by rozdíl vyšel skoro nulový a klávesnice by se nepoznala).
-            val screenHeight = resources.displayMetrics.heightPixels
-            val currentHeight = rootView.height
-            if (currentHeight <= 0) return@addOnGlobalLayoutListener
-            val heightDiff = screenHeight - currentHeight
-            // Klávesnice zabírá typicky přes 15 % výšky obrazovky - menší
-            // rozdíly (stavový řádek, navigační lišta apod.) neberme jako klávesnici.
-            val isKeyboardVisible = heightDiff > screenHeight * 0.15
+    /**
+     * Edge-to-edge (povinné od targetSdk 35): okno sahá pod stavový řádek,
+     * navigační lištu i pod klávesnici a samo se už nezmenšuje (adjustResize
+     * přestal fungovat). Odsazení proto dopočítáváme z "insets":
+     *  - hlavička si k vlastnímu odsazení přičte výšku stavového řádku (její
+     *    barevné pozadí tak sahá až nahoru, jako dřív barva stavového řádku),
+     *  - obsah dostane odsazení zespodu podle navigační lišty, nebo klávesnice,
+     *    když je vysunutá (ať nezakrývá text a tlačítka),
+     *  - po stranách výřez displeje / lišta na šířku.
+     * Zároveň se tu pozná, jestli je vysunutá klávesnice (viz setupKeyboardVisibilityToggle).
+     */
+    private fun setupWindowInsets() {
+        val header = binding.headerBar
+        val headerPadTop = header.paddingTop
+        ViewCompat.setOnApplyWindowInsetsListener(binding.contentRoot) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            header.setPadding(header.paddingLeft, headerPadTop + bars.top, header.paddingRight, header.paddingBottom)
+            view.setPadding(bars.left, 0, bars.right, maxOf(bars.bottom, ime.bottom))
+            onKeyboardVisibilityChanged(insets.isVisible(WindowInsetsCompat.Type.ime()))
+            insets
+        }
+    }
 
-            if (isKeyboardVisible != isKeyboardCurrentlyVisible) {
-                isKeyboardCurrentlyVisible = isKeyboardVisible
-                val visibility = if (isKeyboardVisible) View.GONE else View.VISIBLE
-                binding.rowPasteClear.visibility = visibility
-                // V režimu na šířku jsou řádek ikon a rychlosti trvale schované
-                // (zjednodušené ovládání, viz layout-land/activity_main.xml) - tohle
-                // přepínání se jich netýká, ať appka při schování klávesnice
-                // nechtěně "neprobudí" něco, co má v landscape zůstat pryč natrvalo.
-                if (resources.configuration.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
-                    binding.rowToolbarIcons.visibility = visibility
-                    binding.rowSpeedSlider.visibility = visibility
-                }
-                binding.btnSkipPrev.visibility = visibility
-                binding.btnSkipNext.visibility = visibility
-                binding.stopButtonWrapper.visibility = visibility
+    private fun setupKeyboardVisibilityToggle() {
+        // Dřív se klávesnice poznávala podle zmenšení okna (adjustResize). Při
+        // edge-to-edge se okno nezmenšuje, takže se to zjišťuje z insets.
+        setupWindowInsets()
+    }
+
+    private fun onKeyboardVisibilityChanged(isKeyboardVisible: Boolean) {
+        if (isKeyboardVisible != isKeyboardCurrentlyVisible) {
+            isKeyboardCurrentlyVisible = isKeyboardVisible
+            val visibility = if (isKeyboardVisible) View.GONE else View.VISIBLE
+            binding.rowPasteClear.visibility = visibility
+            // V režimu na šířku jsou řádek ikon a rychlosti trvale schované
+            // (zjednodušené ovládání, viz layout-land/activity_main.xml) - tohle
+            // přepínání se jich netýká, ať appka při schování klávesnice
+            // nechtěně "neprobudí" něco, co má v landscape zůstat pryč natrvalo.
+            if (resources.configuration.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+                binding.rowToolbarIcons.visibility = visibility
+                binding.rowSpeedSlider.visibility = visibility
             }
+            binding.btnSkipPrev.visibility = visibility
+            binding.btnSkipNext.visibility = visibility
+            binding.stopButtonWrapper.visibility = visibility
         }
     }
 
@@ -919,9 +936,7 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
                 R.id.navBackup -> ::showBackupDialog
                 R.id.navHelp -> ::showHelpDialog
                 R.id.navShareApp -> ::shareAppLink
-                R.id.navCheckUpdates -> {
-                    { openUrlInBrowser("https://github.com/marceldohnalcz/ChytraCtecka/releases/tag/latest-build") }
-                }
+                R.id.navCheckUpdates -> ::openUpdatePage
                 R.id.navAbout -> ::showAboutDialog
                 R.id.navClearLibrary -> ::confirmClearLibrary
                 else -> null
@@ -1013,11 +1028,50 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
                 getString(
                     R.string.share_app_text,
                     getString(R.string.app_name),
-                    "https://github.com/marceldohnalcz/ChytraCtecka/releases/tag/latest-build"
+                    appDownloadUrl()
                 )
             )
         }
         startActivity(Intent.createChooser(shareIntent, getString(R.string.share_app_chooser_title)))
+    }
+
+    /**
+     * Pravidla Google Play zakazují, aby se appka z Play aktualizovala jinudy
+     * než přes Play. Verze nainstalovaná z Obchodu Play proto aktualizace
+     * i sdílení směřuje do Obchodu Play; ručně nainstalované APK dál na GitHub.
+     */
+    private fun isInstalledFromPlay(): Boolean = try {
+        val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            packageManager.getInstallSourceInfo(packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getInstallerPackageName(packageName)
+        }
+        installer == "com.android.vending"
+    } catch (e: Exception) {
+        false
+    }
+
+    private fun appDownloadUrl(): String =
+        if (isInstalledFromPlay()) {
+            "https://play.google.com/store/apps/details?id=$packageName"
+        } else {
+            "https://github.com/marceldohnalcz/ChytraCtecka/releases/tag/latest-build"
+        }
+
+    private fun openUpdatePage() {
+        if (isInstalledFromPlay()) {
+            try {
+                startActivity(
+                    Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName"))
+                        .setPackage("com.android.vending")
+                )
+                return
+            } catch (e: ActivityNotFoundException) {
+                // Obchod Play chybí/je vypnutý - otevře se webová stránka Play níže.
+            }
+        }
+        openUrlInBrowser(appDownloadUrl())
     }
 
     private fun openUrlInBrowser(url: String) {
@@ -1586,13 +1640,9 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
     }
 
     private fun captureImageFromCamera() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-            != PackageManager.PERMISSION_GRANTED
-        ) {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-        } else {
-            launchCamera()
-        }
+        // Fotku pořizuje systémová appka Fotoaparát - appka sama ke kameře
+        // nepřistupuje, a proto nepotřebuje oprávnění CAMERA (viz AndroidManifest).
+        launchCamera()
     }
 
     private fun launchCamera() {
@@ -1600,7 +1650,12 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
         val imageFile = File(dir, "capture_${System.currentTimeMillis()}.jpg")
         val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", imageFile)
         pendingCameraUri = uri
-        takePictureLauncher.launch(uri)
+        try {
+            takePictureLauncher.launch(uri)
+        } catch (e: ActivityNotFoundException) {
+            // Zařízení bez appky Fotoaparát (nebo je zakázaná).
+            Toast.makeText(this, getString(R.string.toast_no_camera_access), Toast.LENGTH_SHORT).show()
+        }
     }
 
     /** Rozpozná text z obrázku (ML Kit, na zařízení) a vloží ho do textového pole. */

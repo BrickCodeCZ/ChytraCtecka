@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zásady ochrany soukromí – Chytrá čtečka textu</title>
+<meta name="description" content="Zásady ochrany osobních údajů Android aplikace Chytrá čtečka textu / Privacy policy of the Android app Smart Text Reader.">
+<style>
+  :root { --fg:#0f172a; --muted:#64748b; --bg:#f8fafc; --card:#ffffff; --brand:#0e7490; --border:#e2e8f0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e2e8f0; --muted:#94a3b8; --bg:#0b1220; --card:#111a2e; --brand:#38bdf8; --border:#1e293b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  header { margin-bottom: 1.5rem; }
+  h1 { font-size: 1.7rem; line-height:1.25; margin:0 0 .3rem; }
+  h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; color: var(--brand); }
+  h3 { font-size: 1.02rem; margin: 1.4rem 0 .3rem; }
+  p, li { margin: .4rem 0; }
+  ul { padding-left: 1.3rem; }
+  .muted { color: var(--muted); font-size: .92rem; }
+  nav.lang a { margin-right: 1rem; color: var(--brand); font-weight: 600; }
+  section.policy { background: var(--card); border:1px solid var(--border); border-radius: 14px; padding: 1.2rem 1.4rem 1.6rem; margin-top: 1.5rem; }
+  a { color: var(--brand); }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; padding: .45rem .5rem; border-bottom: 1px solid var(--border); }
+  .table-wrap { overflow-x: auto; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Chytrá čtečka textu – zásady ochrany soukromí</h1>
+  <p class="muted">Smart Text Reader – Privacy Policy · Android, balíček / package <code>io.github.marciano.smartreader</code></p>
+  <nav class="lang"><a href="#cs">Čeština</a><a href="#en">English</a></nav>
+</header>
+
+<section class="policy" id="cs" lang="cs">
+  <h2>Česky</h2>
+  <p class="muted">Platné od 29. 11. 2026</p>
+
+  <h3>Stručně</h3>
+  <ul>
+    <li>Appka nemá žádné uživatelské účty, žádnou reklamu a žádnou vlastní analytiku ani sledování.</li>
+    <li>Vše, co si appka pamatuje (texty, knihovna, historie, nastavení), zůstává jen ve vašem telefonu.</li>
+    <li>Provozovatel appky nemá žádný server a k vašim datům nemá přístup.</li>
+  </ul>
+
+  <h3>Jaká data appka zpracovává a proč</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Co</th><th>K čemu</th><th>Kde zůstává</th></tr>
+    <tr><td>Text, který vložíte, napíšete, nasdílíte nebo označíte v jiné appce</td><td>Přečtení nahlas</td><td>Jen v telefonu (rozpracovaný text, knihovna, historie)</td></tr>
+    <tr><td>Fotka nebo obrázek, ze kterého chcete načíst text</td><td>Rozpoznání textu (OCR) pomocí Google ML Kit přímo v telefonu</td><td>Obrázek se nikam neposílá. Fotka z fotoaparátu se ukládá jen dočasně do mezipaměti appky.</td></tr>
+    <tr><td>Webový odkaz, který appce předáte</td><td>Stažení stránky a vytažení textu článku</td><td>Appka se připojí přímo na danou adresu. Text článku zůstává v telefonu.</td></tr>
+    <tr><td>Uložené profily (jméno a odkaz) a nastavení</td><td>Vaše vlastní pohodlí</td><td>Jen v telefonu</td></tr>
+  </table>
+  </div>
+  <p>Všechna data jsou uložená v soukromém úložišti appky v telefonu (SharedPreferences). Smazáním appky nebo jejích dat se smažou.</p>
+
+  <h3>Komunikace přes internet</h3>
+  <ul>
+    <li><strong>Stažení článku:</strong> když appce předáte odkaz, stáhne danou stránku přímo z jejího serveru. Ten server (provozovatel webu) uvidí běžné údaje každého připojení, např. vaši IP adresu. Appka nic jiného neodesílá.</li>
+    <li><strong>Rozpoznání textu (Google ML Kit):</strong> samotné rozpoznání běží v telefonu a obrázek ani rozpoznaný text Googlu neposílá. Knihovna ML Kit ale podle dokumentace Googlu může Googlu odesílat technické diagnostické údaje (model a systém zařízení, název a verze appky, rychlost a chybové kódy, identifikátor instalace), které slouží ke sledování spolehlivosti služby. Přenos je šifrovaný a Google je podle vlastního prohlášení nepředává třetím stranám. Podrobnosti: <a href="https://developers.google.com/ml-kit/android-data-disclosure">ML Kit – zveřejnění dat</a>.</li>
+    <li><strong>Hlas (převod textu na řeč):</strong> appka předává text k vyslovení hlasovému modulu nainstalovanému v telefonu (např. Převod textu na řeč od Googlu nebo modul výrobce telefonu). Jak s textem zachází tento modul, určují zásady jeho výrobce. Některé moduly mohou u síťových hlasů text zpracovávat online.</li>
+  </ul>
+
+  <h3>Oprávnění</h3>
+  <ul>
+    <li><strong>Internet</strong> – stažení článku z odkazu.</li>
+    <li><strong>Notifikace a služba na popředí (přehrávání médií)</strong> – aby čtení pokračovalo se zhasnutou obrazovkou a šlo ho ovládat z notifikace a zamykací obrazovky.</li>
+    <li>Appka <strong>nepotřebuje oprávnění k fotoaparátu ani k úložišti</strong>. Fotku pořizuje systémová appka Fotoaparát a obrázky i zálohy vybíráte vy v systémovém dialogu.</li>
+  </ul>
+
+  <h3>Záloha</h3>
+  <p>Funkce „Záloha dat“ uloží vaše data do souboru, jehož umístění si vyberete sami (telefon, Disk Google apod.). Android může data appky zahrnout i do systémové zálohy vašeho účtu Google, pokud ji máte zapnutou. Řídí se to nastavením telefonu a zásadami Googlu.</p>
+
+  <h3>Sdílení s dalšími stranami</h3>
+  <p>Provozovatel appky žádná vaše data neprodává, nesdílí ani nezískává. Appka neobsahuje reklamy ani analytické nástroje třetích stran.</p>
+
+  <h3>Děti</h3>
+  <p>Appka není určená přímo dětem a vědomě neshromažďuje údaje o dětech.</p>
+
+  <h3>Vaše práva a smazání dat</h3>
+  <p>Data máte plně pod kontrolou: v appce lze vymazat knihovnu i historii, případně smazat data appky v nastavení Androidu nebo appku odinstalovat. Protože provozovatel žádná vaše data nemá, nemůže je ani vydat či smazat za vás.</p>
+
+  <h3>Kontakt</h3>
+  <p>Dotazy k soukromí pište přes <a href="https://github.com/marceldohnalcz/ChytraCtecka/issues">GitHub (Issues)</a> nebo na kontaktní e-mail vývojáře uvedený u appky v Obchodě Google Play.</p>
+
+  <h3>Změny zásad</h3>
+  <p>Při změně chování appky se aktualizují i tyto zásady. Datum platnosti je uvedené nahoře.</p>
+</section>
+
+<section class="policy" id="en" lang="en">
+  <h2>English</h2>
+  <p class="muted">Effective 29 November 2026</p>
+
+  <h3>In short</h3>
+  <ul>
+    <li>The app has no user accounts, no ads and no analytics or tracking of its own.</li>
+    <li>Everything the app remembers (texts, library, history, settings) stays on your phone only.</li>
+    <li>The developer runs no server and has no access to your data.</li>
+  </ul>
+
+  <h3>What data the app processes and why</h3>
+  <div class="table-wrap">
+  <table>
+    <tr><th>What</th><th>Purpose</th><th>Where it stays</th></tr>
+    <tr><td>Text you paste, type, share or select in another app</td><td>Reading it aloud</td><td>On your phone only (draft, library, history)</td></tr>
+    <tr><td>Photo or image you want to read text from</td><td>On-device text recognition (OCR) with Google ML Kit</td><td>The image is not uploaded anywhere. A camera photo is kept only temporarily in the app's cache.</td></tr>
+    <tr><td>A web link you give to the app</td><td>Downloading the page and extracting the article text</td><td>The app connects directly to that address. The text stays on your phone.</td></tr>
+    <tr><td>Saved profiles (name and link) and settings</td><td>Your convenience</td><td>On your phone only</td></tr>
+  </table>
+  </div>
+  <p>All data is stored in the app's private storage on the device (SharedPreferences) and is deleted when you clear the app's data or uninstall it.</p>
+
+  <h3>Network communication</h3>
+  <ul>
+    <li><strong>Article download:</strong> when you give the app a link, it downloads that page directly from its server. That website sees the usual connection data, such as your IP address. The app sends nothing else.</li>
+    <li><strong>Text recognition (Google ML Kit):</strong> recognition runs on the device. Neither the image nor the recognised text is sent to Google. According to Google's documentation, the ML Kit library may send Google technical diagnostic data (device model and OS, app name and version, latency, error codes, a per-installation identifier) to monitor service reliability. It is encrypted in transit and, per Google, not shared with third parties. Details: <a href="https://developers.google.com/ml-kit/android-data-disclosure">ML Kit data disclosure</a>.</li>
+    <li><strong>Voice (text-to-speech):</strong> the app passes text to the speech engine installed on your phone (e.g. Google Speech Services or your phone maker's engine). How that engine handles text is governed by its maker's policy. Some engines may process text online for network voices.</li>
+  </ul>
+
+  <h3>Permissions</h3>
+  <ul>
+    <li><strong>Internet</strong> – downloading an article from a link.</li>
+    <li><strong>Notifications and foreground service (media playback)</strong> – so reading continues with the screen off and can be controlled from the notification and lock screen.</li>
+    <li>The app <strong>does not need camera or storage permissions</strong>. Photos are taken by the system Camera app, and images and backup files are chosen by you in the system picker.</li>
+  </ul>
+
+  <h3>Backup</h3>
+  <p>The "Data backup" feature saves your data to a file in a location you choose (phone, Google Drive, etc.). Android may also include the app's data in your Google account's system backup if you have it enabled. This is governed by your phone settings and Google's policies.</p>
+
+  <h3>Sharing with third parties</h3>
+  <p>The developer does not sell, share or receive any of your data. The app contains no ads or third-party analytics.</p>
+
+  <h3>Children</h3>
+  <p>The app is not directed at children and does not knowingly collect data about children.</p>
+
+  <h3>Your rights and data deletion</h3>
+  <p>You are in full control: you can clear the library and history in the app, clear the app's data in Android settings, or uninstall the app. Because the developer holds none of your data, there is nothing they could export or delete on your behalf.</p>
+
+  <h3>Contact</h3>
+  <p>For privacy questions, use <a href="https://github.com/marceldohnalcz/ChytraCtecka/issues">GitHub (Issues)</a> or the developer contact e-mail shown on the app's Google Play listing.</p>
+
+  <h3>Changes</h3>
+  <p>If the app's behaviour changes, this policy will be updated. The effective date is shown above.</p>
+</section>
+</main>
+</body>
+</html>
