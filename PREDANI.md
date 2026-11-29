@@ -1,7 +1,7 @@
 # Chytrá čtečka textu — předávací dokument
 
 Android appka (Kotlin) pro předčítání textu nahlas. Tenhle soubor je
-shrnutí stavu k **verzi 2.70** (1. 11. 2026) pro pokračování práce
+shrnutí stavu k **verzi 2.71** (29. 11. 2026) pro pokračování práce
 v nové relaci.
 
 ---
@@ -10,16 +10,19 @@ v nové relaci.
 
 | | |
 |---|---|
-| Repozitář | `github.com/marceldohnalcz/ChytraCtecka` (větev `main`) |
+| Repozitář | `github.com/BrickCodeCZ/ChytraCtecka` (větev `main`; dřív `marceldohnalcz/ChytraCtecka`, GitHub přesměrovává) |
 | Balíček | `io.github.marciano.smartreader` |
-| Verze | `versionCode = 89`, `versionName = "2.70"` |
-| compileSdk / targetSdk / minSdk | 34 / 34 / 26 |
+| Verze | `versionCode = 90`, `versionName = "2.71"` |
+| compileSdk / targetSdk / minSdk | 36 / 36 / 26 |
+| Sestavení | AGP 8.11.1, Gradle 8.13, Kotlin 2.1.21, JDK 17 |
 | Jazyk | Kotlin, ViewBinding, bez Compose |
 | Jazykové verze | 9 (cs, en, de, es, fr, it, pl, pt, ru) + `values-night` |
-| Distribuce | GitHub Releases, ruční instalace APK (ne Google Play) |
+| Distribuce | GitHub Releases (APK) + příprava na Google Play (AAB) |
+| Zásady soukromí | https://brickcodecz.github.io/ChytraCtecka/privacy.html (GitHub Pages ze složky `docs/`) |
 
-**Stálý odkaz ke stažení** (vždy ukazuje na poslední build):
-`https://github.com/marceldohnalcz/ChytraCtecka/releases/download/latest-build/ChytraCteckaTextu.apk`
+**Stálé odkazy ke stažení** (vždy ukazují na poslední build):
+- APK: `https://github.com/BrickCodeCZ/ChytraCtecka/releases/download/latest-build/ChytraCteckaTextu.apk`
+- AAB pro Google Play: `https://github.com/BrickCodeCZ/ChytraCtecka/releases/download/latest-build/ChytraCteckaTextu.aab`
 
 ---
 
@@ -42,8 +45,18 @@ beze změny:
 
 Kontrola stavu buildu:
 ```bash
-curl -sS "https://api.github.com/repos/marceldohnalcz/ChytraCtecka/actions/runs?per_page=1"
+gh run list -R BrickCodeCZ/ChytraCtecka -L 1
 ```
+
+**Podpis**: release se podepisuje upload klíčem `ctecka-upload` (PKCS12).
+Klíč ani hesla v repozitáři **nejsou** – workflow je bere ze čtyř tajných
+hodnot GitHubu: `SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`,
+`SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`. Originál klíče a heslo leží
+u Marcela v `C:\_DATA\Ai\CLAUDE projekty\Aplikace\ChytraCtecka - podpisovy klic\`
+(soubor `HESLO-A-POKYNY.txt` popisuje, jak tajné hodnoty obnovit). Bez
+klíče nejde vydat žádná další aktualizace. Workflow po buildu ověří, že
+APK i AAB jsou podepsané tímto klíčem (CN=Chytra ctecka textu), jinak
+spadne a nic nezveřejní.
 
 **Diagnostika chyb buildu**: logy z Actions nejdou z prostředí stáhnout
 (Azure blob je mimo povolené adresy). Workflow proto při neúspěchu sám
@@ -148,25 +161,44 @@ v 1. pádu (`v odst. 2` → „v odstavec 2"); Marcel to takhle schválil.
 
 ## 5. Co je otevřené
 
-### Google Play — 4 blokátory, žádný nevyřešen
+### Google Play — blokátory vyřešené ve verzi 2.71
 
-1. **Podpisový klíč je vyzrazený.** `release.keystore` i jeho heslo jsou
-   ve veřejné historii Gitu, přímo v `app/build.gradle.kts`.
-   - Nový klíč byl v srpnu 2026 vygenerován (alias `ctecka-upload`,
-     platnost do 2056) a připraven přepis na čtení ze čtyř tajných
-     hodnot GitHubu, ale **nikdy se to nenasadilo** a připravené soubory
-     se ztratily s prostředím. Bude potřeba udělat znovu.
-   - Starý klíč a jeho heslo už nikdy nikde nepoužívat.
-   - **Výměna klíče si vyžádá přeinstalaci appky** (Android nedovolí
-     update s jiným podpisem). Právě kvůli tomu se nejdřív dodělala
-     záloha dat (2.61) — ta přechod zachrání.
-2. **targetSdk 34** — Google Play vyžadoval 36 už od 31. 8. 2026
-3. **APK místo AAB** — Play bere u nových appek jen `.aab`
-4. **Chybí zásady ochrany soukromí** na veřejné adrese
+1. **Podpisový klíč** – nový upload klíč `ctecka-upload` (platnost do 2059),
+   čte se z tajných hodnot GitHubu. Starý `release.keystore` je z repozitáře
+   odstraněný, ale **zůstává ve veřejné historii Gitu – nikdy ho nepoužívat**.
+   Přechod na 2.71 si vyžádal jednu přeinstalaci (záloha z 2.61 přenese data).
+   Na Google Play zapnout *Podepisování aplikací ve službě Google Play*
+   (Google drží podpisový klíč, náš je jen upload klíč – při ztrátě jde
+   požádat o reset).
+2. **targetSdk 36** – hotovo. Edge-to-edge řeší `setupWindowInsets()`
+   v `MainActivity` (hlavička se odsadí o stavový řádek, obsah o navigační
+   lištu / klávesnici; viditelnost klávesnice se bere z IME insets, protože
+   `adjustResize` už okno nezmenšuje). Služba na popředí se spouští s typem
+   `mediaPlayback` přes `ServiceCompat.startForeground`.
+3. **AAB** – workflow staví `assembleRelease bundleRelease` a dává
+   `ChytraCteckaTextu.aab` do stejného Release jako APK.
+4. **Zásady ochrany soukromí** – `docs/privacy.html` (cs + en),
+   https://brickcodecz.github.io/ChytraCtecka/privacy.html. Při změně toho,
+   co appka dělá s daty, je potřeba je aktualizovat (a Bezpečnost dat v Play Console).
 
-Vedlejší doporučení z auditu: zdůvodnit oprávnění `CAMERA`, zapnout
-`isMinifyEnabled`, zvážit `allowBackup="true"`, v repozitáři chybí
-`.gitignore` (klíče a hesla by tam neměly nikdy přistát).
+Další úpravy kvůli Play ve 2.71:
+- **Oprávnění CAMERA odstraněno** – fotka jde přes `ACTION_IMAGE_CAPTURE`
+  (systémový Fotoaparát), které oprávnění nepotřebuje. Nepřidávat ho zpět:
+  s deklarovaným CAMERA by Android naopak vyžadoval jeho udělení.
+- **Aktualizace/sdílení**: pravidla Play zakazují aktualizovat appku jinudy
+  než přes Play. `isInstalledFromPlay()` proto u instalace z Play posílá
+  „Zkontrolovat aktualizace“ i „Sdílet appku“ do Obchodu Play, u APK dál na GitHub.
+- `<queries>` pro `TTS_SERVICE` (bez toho Android 11+ neukáže všechny hlasové moduly).
+- Přidán `.gitignore` (klíče, `*.p12`, `*.jks`, build složky).
+
+Stále otevřené:
+- `isMinifyEnabled` je **vypnuté** – zapnutí R8 nejde ověřit bez zařízení
+  (OCR, TTS, záloha), přínos u 5,6 MB appky je malý. Až bude možné testovat
+  na telefonu, zkusit s pravidly pro jsoup (`-dontwarn org.jspecify.**`,
+  `-keep class org.jsoup.** { *; }`) a ML Kit (má vlastní consumer rules).
+- Odkazy v appce (`github.com/marceldohnalcz/...`) fungují přes přesměrování
+  na `BrickCodeCZ`; při příští verzi je přepsat na novou adresu.
+- `allowBackup="true"` zůstává (data jdou do zálohy Google účtu); zmíněno v zásadách.
 
 ### Hlasy
 
@@ -217,6 +249,6 @@ heslo. Dva pokusy o potlačení nezabraly, chování je neprůhledné.
 ## 8. Historie verzí
 
 Úplný seznam změn je v `README.md`, sekce `## Nové v této verzi (X.YZ)`
-odshora dolů. Poslední: 2.70 (samostatné lomítko), 2.69 (výpustka),
+odshora dolů. Poslední: 2.71 (příprava na Google Play), 2.70 (samostatné lomítko), 2.69 (výpustka),
 2.68 (obrázek a rozestupy v menu), 2.67 (změna nastavení hlasu za běhu),
 2.66 (zásuvné menu), 2.65 (právní zkratky), 2.64 (otazník za zkratkou).

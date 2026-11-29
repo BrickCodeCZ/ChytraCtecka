@@ -89,7 +89,7 @@ Příprava na vydání v Obchodě Google Play.
 - Appka teď vidí všechny nainstalované hlasové moduly (Android 11+ to
   vyžaduje výslovně deklarovat).
 - Ke každému sestavení vzniká vedle APK i balíček `.aab` pro Google Play.
-- Zásady ochrany soukromí: https://marceldohnalcz.github.io/ChytraCtecka/privacy.html
+- Zásady ochrany soukromí: https://brickcodecz.github.io/ChytraCtecka/privacy.html
 
 ## Nové v této verzi (2.70)
 
