@@ -1,7 +1,7 @@
 # Chytrá čtečka textu — předávací dokument
 
 Android appka (Kotlin) pro předčítání textu nahlas. Tenhle soubor je
-shrnutí stavu k **verzi 2.71** (29. 11. 2026) pro pokračování práce
+shrnutí stavu k **verzi 2.72** (3. 12. 2026) pro pokračování práce
 v nové relaci.
 
 ---
@@ -12,7 +12,7 @@ v nové relaci.
 |---|---|
 | Repozitář | `github.com/BrickCodeCZ/ChytraCtecka` (větev `main`; dřív `marceldohnalcz/ChytraCtecka`, GitHub přesměrovává) |
 | Balíček | `io.github.marciano.smartreader` |
-| Verze | `versionCode = 90`, `versionName = "2.71"` |
+| Verze | `versionCode = 91`, `versionName = "2.72"` (Play: 2.71/90 v interním testu) |
 | compileSdk / targetSdk / minSdk | 36 / 36 / 26 |
 | Sestavení | AGP 8.11.1, Gradle 8.13, Kotlin 2.1.21, JDK 17 |
 | Jazyk | Kotlin, ViewBinding, bez Compose |
@@ -248,6 +248,6 @@ heslo. Dva pokusy o potlačení nezabraly, chování je neprůhledné.
 ## 8. Historie verzí
 
 Úplný seznam změn je v `README.md`, sekce `## Nové v této verzi (X.YZ)`
-odshora dolů. Poslední: 2.71 (příprava na Google Play), 2.70 (samostatné lomítko), 2.69 (výpustka),
+odshora dolů. Poslední: 2.72 (čitelné zvýraznění v tmavém režimu), 2.71 (příprava na Google Play), 2.70 (samostatné lomítko), 2.69 (výpustka),
 2.68 (obrázek a rozestupy v menu), 2.67 (změna nastavení hlasu za běhu),
 2.66 (zásuvné menu), 2.65 (právní zkratky), 2.64 (otazník za zkratkou).

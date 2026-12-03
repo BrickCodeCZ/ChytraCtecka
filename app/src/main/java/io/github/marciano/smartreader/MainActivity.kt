@@ -58,7 +58,7 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
     private lateinit var binding: ActivityMainBinding
     private var service: ReadingService? = null
     private var isServiceBound = false
-    private var highlightSpan: BackgroundColorSpan? = null
+    private var highlightSpan: ReadingHighlightSpan? = null
 
     // Appka NEUPRAVUJE viditelný text (viz TextPreprocessor.clean) - tyhle dvě
     // proměnné drží "překladovou tabulku" mezi pozicí ve ČTENÉM (vyčištěném)
@@ -604,6 +604,9 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
             // slova z doby před otočením obrazovky.
             (binding.etContent.text as? Spannable)?.let { spannable ->
                 for (span in spannable.getSpans(0, spannable.length, BackgroundColorSpan::class.java)) {
+                    spannable.removeSpan(span)
+                }
+                for (span in spannable.getSpans(0, spannable.length, ReadingHighlightSpan::class.java)) {
                     spannable.removeSpan(span)
                 }
             }
@@ -1521,7 +1524,12 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
         val end = mapToOriginalPosition(cleanedEnd)
         if (start < 0 || end > text.length || start >= end) return
         clearHighlight()
-        val span = BackgroundColorSpan(0xFFFFF176.toInt())
+        // Žlutý podklad + vždy tmavé písmo (i v tmavém režimu, kde je běžný
+        // text bílý) - kontrast cca 15:1, splňuje WCAG AA i AAA.
+        val span = ReadingHighlightSpan(
+            ContextCompat.getColor(this, R.color.reading_highlight_bg),
+            ContextCompat.getColor(this, R.color.reading_highlight_text)
+        )
         highlightSpan = span
         (text as? Spannable)?.setSpan(span, start, end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
         autoScrollToPosition(start)
@@ -1706,5 +1714,19 @@ class MainActivity : AppCompatActivity(), ReadingService.Listener {
                 recordPasteInHistory(extracted)
             }
         }
+    }
+}
+
+/**
+ * Zvýraznění právě čteného úseku: podklad i barva písma najednou, ať je text
+ * čitelný ve světlém i tmavém režimu (dřív jen žlutý podklad pod bílým písmem).
+ */
+private class ReadingHighlightSpan(
+    private val backgroundColor: Int,
+    private val textColor: Int
+) : android.text.style.CharacterStyle(), android.text.style.UpdateAppearance {
+    override fun updateDrawState(tp: android.text.TextPaint) {
+        tp.bgColor = backgroundColor
+        tp.color = textColor
     }
 }

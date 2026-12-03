@@ -66,6 +66,13 @@ podtržítka a emoji.
   přijde: díky sekání po větách je to v nejhorším případě jedna věta, ne celý
   článek.
 
+## Nové v této verzi (2.72)
+
+- **Zvýraznění čteného textu v tmavém režimu je zase čitelné.** Právě čtený
+  úsek měl žlutý podklad, ale v tmavém režimu na něm zůstávalo bílé písmo,
+  takže skoro nešlo přečíst. Zvýrazněný úsek má teď vždy tmavé písmo na
+  žlutém podkladu (kontrast zhruba 15 : 1). Ve světlém režimu se nic nemění.
+
 ## Nové v této verzi (2.71)
 
 Příprava na vydání v Obchodě Google Play.

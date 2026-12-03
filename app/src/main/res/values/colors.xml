@@ -12,4 +12,7 @@
     <color name="text_secondary">#64748B</color>
     <color name="icon_secondary">#155E75</color>
     <color name="on_icon_secondary">#FFFFFF</color>
+    <!-- Zvýraznění čteného úseku: žlutý podklad, tmavé písmo (stejné i v tmavém režimu) -->
+    <color name="reading_highlight_bg">#FFF176</color>
+    <color name="reading_highlight_text">#0F172A</color>
 </resources>
